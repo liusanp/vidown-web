@@ -8,17 +8,11 @@
   :root { --brand: #0f9d6b; --bg: #f4f6f8; --card: #fff; --text: #1c2530; --muted: #74808f; --line: #e3e8ee; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
-  header { background: #fff; border-bottom: 1px solid var(--line); }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
-  .header-inner { display: flex; align-items: center; justify-content: space-between; height: 54px; }
-  .brand { font-weight: 700; font-size: 19px; color: var(--brand); text-decoration: none; letter-spacing: .3px; }
-  .header-right { display: flex; align-items: center; gap: 14px; }
-  .link { color: var(--muted); text-decoration: none; font-size: 14px; background: none; border: 0; cursor: pointer; font-family: inherit; padding: 0; }
-  .link:hover { color: var(--brand); }
+  h1 { font-size: 21px; margin: 0 0 4px; }
   h2 { font-size: 16px; margin: 0 0 4px; }
-  main { padding: 22px 16px 60px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .lead { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
   .hint { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
   input[type=text], input[type=password], textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; font: inherit; color: inherit; background: #fbfcfd; }
   textarea { resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
   input:focus, textarea:focus { outline: 2px solid rgba(15,157,107,.25); border-color: var(--brand); }
@@ -30,14 +24,12 @@
   .msg { margin-top: 8px; font-size: 13.5px; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
   .msg.err { color: #c0392b; }
   .msg.ok { color: var(--brand); }
-  .channel { border-top: 1px solid var(--line); padding: 14px 0 4px; }
-  .channel:first-of-type { border-top: 0; padding-top: 6px; }
-  .channel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .channel textarea { min-height: 58px; }
+  .channel .row { margin-top: 6px; }
+  .channel-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
   .channel-name { font-weight: 600; }
   .tag { font-size: 12px; border-radius: 999px; padding: 1px 9px; background: #eef1f4; color: var(--muted); }
   .tag.on { background: rgba(15,157,107,.12); color: var(--brand); }
-  .channel textarea { min-height: 58px; }
-  .channel .row { margin-top: 6px; }
   .out { background: #0f1720; color: #cfd8e3; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; overflow: auto; max-height: 220px; white-space: pre-wrap; word-break: break-word; margin: 8px 0 0; }
   table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13.5px; }
   th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 8px 6px; vertical-align: middle; }
@@ -47,73 +39,107 @@
   .newkey code { word-break: break-all; background: #fff; display: block; padding: 6px 8px; margin: 6px 0; font-size: 12.5px; }
   .login-card { max-width: 360px; margin: 60px auto; }
   .login-card input { margin-bottom: 10px; }
+
+  /* 后台布局：左侧菜单 + 右侧内容 */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { flex: 0 0 200px; width: 200px; background: #fff; border-right: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+  .brand { font-weight: 700; font-size: 19px; color: var(--brand); text-decoration: none; letter-spacing: .3px; padding: 2px 10px 18px; display: block; }
+  .brand span { display: block; font-weight: 400; font-size: 12px; color: var(--muted); letter-spacing: 0; margin-top: 2px; }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-item { text-align: left; border: 0; background: none; padding: 9px 10px; border-radius: 8px; font: inherit; font-size: 14.5px; color: var(--text); cursor: pointer; }
+  .nav-item:hover { background: #f1f5f4; }
+  .nav-item.active { background: rgba(15,157,107,.12); color: var(--brand); font-weight: 600; }
+  .side-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+  .side-link { text-align: left; border: 0; background: none; padding: 7px 10px; border-radius: 8px; font: inherit; font-size: 13.5px; color: var(--muted); text-decoration: none; cursor: pointer; }
+  .side-link:hover { color: var(--brand); background: #f1f5f4; }
+  .content { flex: 1; min-width: 0; padding: 26px 30px 60px; max-width: 920px; }
+  .panel[hidden] { display: none; }
+
+  @media (max-width: 760px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: auto; flex: none; height: auto; position: static; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .brand { padding: 0 8px 0 0; }
+    .brand span { display: none; }
+    .nav { flex-direction: row; }
+    .side-foot { margin-top: 0; padding-top: 0; border-top: 0; flex-direction: row; margin-left: auto; }
+    .content { padding: 18px 14px 50px; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap header-inner">
-    <a class="brand" href="/">vidown <span style="font-weight:400;font-size:13px;color:var(--muted)">管理后台</span></a>
-    <div class="header-right">
-      <a class="link" href="/">首页</a>
-      <button class="link" id="logoutBtn" hidden>退出</button>
+<section id="loginView" class="card login-card" hidden>
+  <h2>管理员登录</h2>
+  <p class="hint">密码见服务端 data/admin_password.txt 或环境变量 VIDOWN_ADMIN_PASSWORD。</p>
+  <input type="password" id="loginPw" placeholder="管理密码" autocomplete="current-password">
+  <button class="btn primary" id="loginBtn">登录</button>
+  <div id="loginMsg" class="msg err" hidden></div>
+</section>
+
+<div id="adminView" class="layout" hidden>
+  <aside class="sidebar">
+    <a class="brand" href="/">vidown<span>管理后台</span></a>
+    <nav class="nav">
+      <button class="nav-item active" data-panel="channels">渠道管理</button>
+      <button class="nav-item" data-panel="apikeys">API KEY</button>
+      <button class="nav-item" data-panel="settings">系统设置</button>
+    </nav>
+    <div class="side-foot">
+      <a class="side-link" href="/">返回首页</a>
+      <button class="side-link" id="logoutBtn">退出登录</button>
     </div>
-  </div>
-</header>
-<main class="wrap">
-  <section id="loginView" class="card login-card" hidden>
-    <h2>管理员登录</h2>
-    <p class="hint">密码见服务端 data/admin_password.txt 或环境变量 VIDOWN_ADMIN_PASSWORD。</p>
-    <input type="password" id="loginPw" placeholder="管理密码" autocomplete="current-password">
-    <button class="btn primary" id="loginBtn">登录</button>
-    <div id="loginMsg" class="msg err" hidden></div>
-  </section>
+  </aside>
 
-  <div id="adminView" hidden>
-    <section class="card">
-      <h2>公用 CDP</h2>
-      <p class="hint">所有渠道共用的远程 Chrome DevTools 地址，例如 <code>http://127.0.0.1:9222</code>。</p>
-      <div class="row">
-        <input type="text" id="cdpUrl" placeholder="http://host:port" autocomplete="off">
-        <button class="btn primary" id="cdpSaveBtn">保存</button>
-        <button class="btn" id="cdpTestBtn">测试连接</button>
-      </div>
-      <div class="msg" id="cdpMsg"></div>
-    </section>
-
-    <section class="card">
-      <h2>渠道 Cookie</h2>
-      <p class="hint">每个渠道可手动粘贴 cookie，也可以点「从 CDP 提取」——需要先在 CDP 浏览器的远程桌面里打开对应网站并登录。</p>
+  <main class="content">
+    <section class="panel" data-panel="channels">
+      <h1>渠道管理</h1>
+      <p class="lead">每个视频渠道独立配置 Cookie：可手动粘贴，或点「从 CDP 提取」从公用浏览器里已登录的站点读取。</p>
       <div id="channels"></div>
     </section>
 
-    <section class="card">
-      <h2>yt-dlp</h2>
-      <p class="hint">B站 / 抖音解析依赖 yt-dlp。可执行文件名或绝对路径（容器内默认 <code>yt-dlp</code>）。</p>
-      <div class="row">
-        <input type="text" id="ytdlpPath" placeholder="yt-dlp" autocomplete="off">
-        <button class="btn" id="ytdlpPathSave">保存路径</button>
-        <button class="btn" id="ytdlpCheckBtn">检查版本</button>
-        <button class="btn primary" id="ytdlpUpdateBtn">更新 yt-dlp</button>
+    <section class="panel" data-panel="apikeys" hidden>
+      <h1>API KEY</h1>
+      <p class="lead">供其它服务调用 <code>/api/v1/*</code> 接口：请求头 <code>X-API-Key: vk_…</code> 或 <code>Authorization: Bearer vk_…</code>。</p>
+      <div class="card">
+        <div class="row">
+          <input type="text" id="keyName" placeholder="用途名称，如：视频号小程序" autocomplete="off">
+          <button class="btn primary" id="keyCreateBtn">创建 API Key</button>
+        </div>
+        <div id="newKey" class="newkey" hidden></div>
+        <table>
+          <thead><tr><th>名称</th><th>Key 前缀</th><th>创建时间</th><th>最近使用</th><th></th></tr></thead>
+          <tbody id="keyTable"></tbody>
+        </table>
       </div>
-      <div class="msg" id="ytdlpMsg"></div>
-      <pre class="out" id="ytdlpOut" hidden></pre>
     </section>
 
-    <section class="card">
-      <h2>API Key</h2>
-      <p class="hint">供其它服务调用 <code>/api/v1/*</code> 接口：请求头 <code>X-API-Key: vk_…</code> 或 <code>Authorization: Bearer vk_…</code>。</p>
-      <div class="row">
-        <input type="text" id="keyName" placeholder="用途名称，如：视频号小程序" autocomplete="off">
-        <button class="btn primary" id="keyCreateBtn">创建 API Key</button>
+    <section class="panel" data-panel="settings" hidden>
+      <h1>系统设置</h1>
+      <div class="card">
+        <h2>公用 CDP</h2>
+        <p class="hint">所有渠道共用的远程 Chrome DevTools 地址，例如 <code>http://127.0.0.1:9222</code>。</p>
+        <div class="row">
+          <input type="text" id="cdpUrl" placeholder="http://host:port" autocomplete="off">
+          <button class="btn primary" id="cdpSaveBtn">保存</button>
+          <button class="btn" id="cdpTestBtn">测试连接</button>
+        </div>
+        <div class="msg" id="cdpMsg"></div>
       </div>
-      <div id="newKey" class="newkey" hidden></div>
-      <table>
-        <thead><tr><th>名称</th><th>Key 前缀</th><th>创建时间</th><th>最近使用</th><th></th></tr></thead>
-        <tbody id="keyTable"></tbody>
-      </table>
+
+      <div class="card">
+        <h2>yt-dlp</h2>
+        <p class="hint">B站 / 抖音解析依赖 yt-dlp。可执行文件名或绝对路径（容器内默认 <code>yt-dlp</code>）。</p>
+        <div class="row">
+          <input type="text" id="ytdlpPath" placeholder="yt-dlp" autocomplete="off">
+          <button class="btn" id="ytdlpPathSave">保存路径</button>
+          <button class="btn" id="ytdlpCheckBtn">检查版本</button>
+          <button class="btn primary" id="ytdlpUpdateBtn">更新 yt-dlp</button>
+        </div>
+        <div class="msg" id="ytdlpMsg"></div>
+        <pre class="out" id="ytdlpOut" hidden></pre>
+      </div>
     </section>
-  </div>
-</main>
+  </main>
+</div>
 <script>
 (function () {
   var $ = function (s) { return document.querySelector(s); };
@@ -122,7 +148,6 @@
     bilibili: '在 CDP 浏览器的远程桌面里打开 bilibili.com 并登录（1080P 需要登录）。',
     douyin: '在 CDP 浏览器的远程桌面里打开 douyin.com 并登录。'
   };
-  var state = null;
 
   function api(path, opts) {
     return fetch(path, opts || {}).then(function (res) {
@@ -143,13 +168,29 @@
   function showLogin() {
     $('#loginView').hidden = false;
     $('#adminView').hidden = true;
-    $('#logoutBtn').hidden = true;
   }
   function showAdmin() {
     $('#loginView').hidden = true;
     $('#adminView').hidden = false;
-    $('#logoutBtn').hidden = false;
   }
+
+  // 左侧菜单切换
+  var navItems = document.querySelectorAll('.nav-item');
+  var panels = document.querySelectorAll('.panel');
+  function selectPanel(name) {
+    var found = false;
+    panels.forEach(function (p) { if (p.getAttribute('data-panel') === name) found = true; });
+    if (!found) name = 'channels';
+    navItems.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-panel') === name); });
+    panels.forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== name; });
+  }
+  navItems.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var name = b.getAttribute('data-panel');
+      selectPanel(name);
+      try { history.replaceState(null, '', '#' + name); } catch (e) {}
+    });
+  });
 
   function login() {
     var pw = $('#loginPw').value;
@@ -176,12 +217,16 @@
   function renderChannels(channels) {
     var host = $('#channels');
     host.innerHTML = '';
+    if (!channels || !channels.length) {
+      host.innerHTML = '<div class="card"><p class="hint" style="margin:0">暂无渠道</p></div>';
+      return;
+    }
     channels.forEach(function (ch) {
       var box = document.createElement('div');
-      box.className = 'channel';
+      box.className = 'card channel';
 
       var head = document.createElement('div');
-      head.className = 'channel-head';
+      head.className = 'channel-top';
       var name = document.createElement('span');
       name.className = 'channel-name';
       name.textContent = ch.name;
@@ -189,6 +234,10 @@
       tag.className = 'tag' + (ch.cookie_set ? ' on' : '');
       tag.textContent = ch.cookie_set ? '已配置（' + ch.cookie_len + ' 字符）' : '未配置';
       head.appendChild(name); head.appendChild(tag);
+
+      var hint = document.createElement('p');
+      hint.className = 'hint';
+      hint.textContent = channelHints[ch.id] || '';
 
       var ta = document.createElement('textarea');
       ta.placeholder = '粘贴 cookie（name=value; name2=value2; …），保存后生效';
@@ -206,8 +255,6 @@
 
       var msg = document.createElement('div');
       msg.className = 'msg';
-      var hint = document.createElement('p');
-      hint.className = 'hint'; hint.textContent = channelHints[ch.id] || '';
 
       box.appendChild(head); box.appendChild(hint); box.appendChild(ta); box.appendChild(row); box.appendChild(msg);
       host.appendChild(box);
@@ -239,7 +286,6 @@
 
   function loadSettings() {
     return api('/api/admin/settings').then(function (s) {
-      state = s;
       $('#cdpUrl').value = s.cdp_url || '';
       $('#ytdlpPath').value = s.ytdlp_path || '';
       renderChannels(s.channels || []);
@@ -257,7 +303,6 @@
   });
   $('#cdpTestBtn').addEventListener('click', function () {
     setMsg($('#cdpMsg'), '正在测试…');
-    // 先保存当前输入，避免用户忘记点保存
     api('/api/admin/settings', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
@@ -375,6 +420,7 @@
   });
 
   function boot() {
+    selectPanel((location.hash || '').replace('#', '') || 'channels');
     loadSettings().then(function () {
       showAdmin();
       checkYtdlp();
