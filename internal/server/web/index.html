@@ -221,7 +221,8 @@
         direct.className = 'btn';
         direct.href = f.direct_url;
         direct.target = '_blank';
-        direct.rel = 'noopener';
+        direct.rel = 'noopener noreferrer';
+        direct.referrerPolicy = 'no-referrer';
         direct.textContent = '直链下载';
         actions.appendChild(copy);
         actions.appendChild(direct);
