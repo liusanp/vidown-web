@@ -50,6 +50,7 @@ func NewRegistry(d *Deps) *Registry {
 		NewWechat(d),
 		NewBilibili(d),
 		NewDouyin(d),
+		NewXiaohongshu(d),
 	}}
 }
 

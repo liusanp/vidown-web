@@ -36,7 +36,7 @@ type Store struct {
 	s    Settings
 }
 
-var ChannelIDs = []string{"wechat", "bilibili", "douyin"}
+var ChannelIDs = []string{"wechat", "bilibili", "douyin", "xiaohongshu"}
 
 func Open(path string) (*Store, error) {
 	st := &Store{path: path}
