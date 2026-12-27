@@ -9,12 +9,13 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /out/vidown-web .
 
 FROM alpine:3.19
-RUN apk add --no-cache ca-certificates tzdata ffmpeg
+RUN apk add --no-cache ca-certificates tzdata ffmpeg python3
 
-# yt-dlp 官方独立二进制（musl 版，适配 alpine）；固定版本，重建镜像时升级。
-# 镜像里也可以直接跑 `yt-dlp -U` 由管理后台触发更新（保留此 ARG 方便重建时钉版本）。
+# yt-dlp 官方 zipapp（纯 Python 版，需要 python3）；不用 yt-dlp_musllinux：
+# 那个 PyInstaller 单文件二进制依赖新版 musl 的 pwritev2，alpine 3.19 跑不起来（exit 255）。
+# zipapp 支持 `yt-dlp -U` 自更新（管理后台「更新 yt-dlp」）。
 ARG YTDLP_VERSION=2026.12.12
-ADD https://github.com/yt-dlp/yt-dlp/releases/download/${YTDLP_VERSION}/yt-dlp_musllinux /usr/local/bin/yt-dlp
+ADD https://github.com/yt-dlp/yt-dlp/releases/download/${YTDLP_VERSION}/yt-dlp /usr/local/bin/yt-dlp
 RUN chmod +x /usr/local/bin/yt-dlp
 
 ENV TZ=Asia/Shanghai \
