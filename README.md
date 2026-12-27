@@ -6,7 +6,7 @@
 |---|---|---|
 | 视频号 | 视频号 Cookie（腾讯元宝登录态）→ 元宝解析接口 → 视频号预览接口 | 匿名接口只给封面，必须配置 cookie |
 | B站 | B站 web 接口（view + playurl）拿元数据/清晰度/直链，代理下载走 yt-dlp | 登录后清晰度更高；直链为 html5 渐进 mp4（匿名一般只有 720P/360P） |
-| 抖音 | yt-dlp | 反爬较强，经常需要更新 yt-dlp 与 cookie |
+| 抖音 | 分享页 `iesdouyin.com/share/video/<id>` 的 `_ROUTER_DATA`（无需登录） | 直链为 `aweme.snssdk.com/aweme/v1/play`（302 到 CDN，1080P/720P/540P），代理下载同用该直链 |
 
 ## 页面
 

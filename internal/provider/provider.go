@@ -49,7 +49,7 @@ func NewRegistry(d *Deps) *Registry {
 	return &Registry{providers: []Provider{
 		NewWechat(d),
 		NewBilibili(d),
-		NewYtdlp(d, "douyin"),
+		NewDouyin(d),
 	}}
 }
 
