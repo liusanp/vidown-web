@@ -28,6 +28,9 @@ func TestMatch(t *testing.T) {
 		{"http://xhslink.com/a/abc", "xiaohongshu"},
 		{"https://x.com/sixugc/status/2137029661460935152?s=20", "x"},
 		{"https://twitter.com/foo/status/1234567890", "x"},
+		{"https://www.youtube.com/watch?v=dbZIjqn0q38", "youtube"},
+		{"https://www.youtube.com/shorts/rPnRRQxXnCI", "youtube"},
+		{"https://youtu.be/dbZIjqn0q38", "youtube"},
 	} {
 		p, ok := r.Find(tc.url)
 		if !ok || p.Name() != tc.name {

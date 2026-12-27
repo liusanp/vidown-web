@@ -52,6 +52,7 @@ func NewRegistry(d *Deps) *Registry {
 		NewDouyin(d),
 		NewXiaohongshu(d),
 		NewX(d),
+		NewYtdlp(d, "youtube"),
 	}}
 }
 

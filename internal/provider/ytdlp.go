@@ -36,8 +36,8 @@ func (y *Ytdlp) Match(raw string) bool {
 	}
 	host := strings.ToLower(u.Hostname())
 	switch y.name {
-	case "douyin":
-		return hostHas(host, "douyin.com") || hostHas(host, "iesdouyin.com")
+	case "youtube":
+		return host == "youtu.be" || hostHas(host, "youtube.com") || hostHas(host, "youtube-nocookie.com")
 	}
 	return false
 }
@@ -132,6 +132,7 @@ func (y *Ytdlp) Parse(ctx context.Context, raw string) (*Result, error) {
 		url      string
 		hasAudio bool
 		score    int
+		width    int
 	}
 	byHeight := map[int]cand{}
 	for _, f := range info.Formats {
@@ -150,7 +151,7 @@ func (y *Ytdlp) Parse(ctx context.Context, raw string) (*Result, error) {
 			sc += 1
 		}
 		if cur, ok := byHeight[f.Height]; !ok || sc > cur.score {
-			byHeight[f.Height] = cand{url: f.URL, hasAudio: hasAudio, score: sc}
+			byHeight[f.Height] = cand{url: f.URL, hasAudio: hasAudio, score: sc, width: f.Width}
 		}
 	}
 	heights := make([]int, 0, len(byHeight))
@@ -163,9 +164,13 @@ func (y *Ytdlp) Parse(ctx context.Context, raw string) (*Result, error) {
 	}
 	for _, h := range heights {
 		c := byHeight[h]
+		base := h
+		if c.width > 0 && c.width < base {
+			base = c.width // 竖屏视频用短边标注（如 1080x1920 → 1080P）
+		}
 		f := Format{
 			ID:     "h" + strconv.Itoa(h),
-			Label:  fmt.Sprintf("%dP", h),
+			Label:  fmt.Sprintf("%dP", base),
 			Ext:    "mp4",
 			Height: h,
 		}
@@ -193,7 +198,7 @@ func heightFromFormatID(id string) int {
 func ytdlpDownload(ctx context.Context, deps *Deps, channel, srcURL, formatID, outBase string) (string, error) {
 	args := []string{"--no-playlist", "--no-warnings", "--no-progress", "--merge-output-format", "mp4", "-o", outBase + ".%(ext)s"}
 	if h := heightFromFormatID(formatID); h > 0 {
-		args = append(args, "-f", fmt.Sprintf("bestvideo[vcodec^=avc1][height<=%d]+bestaudio/bestvideo[height<=%d]+bestaudio/best[height<=%d]/best", h, h, h))
+		args = append(args, "-f", fmt.Sprintf("bestvideo[vcodec^=avc1][height<=%d]+bestaudio[ext=m4a]/bestvideo[vcodec^=avc1][height<=%d]+bestaudio/bestvideo[height<=%d]+bestaudio/best[height<=%d]/best", h, h, h, h))
 	}
 	args = append(args, cookieArgs(deps, channel)...)
 	args = append(args, "--", srcURL)

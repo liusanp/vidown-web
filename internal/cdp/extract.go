@@ -33,6 +33,12 @@ var Channels = []ChannelSpec{
 		ID: "xiaohongshu", Name: "小红书", Site: "xiaohongshu.com",
 		CookieMatch: func(c Cookie) bool { return strings.Contains(c.Domain, "xiaohongshu.com") },
 	},
+	{
+		ID: "youtube", Name: "YouTube", Site: "youtube.com",
+		CookieMatch: func(c Cookie) bool {
+			return strings.Contains(c.Domain, "youtube.com") || strings.Contains(c.Domain, "google.com")
+		},
+	},
 }
 
 func ChannelByID(id string) (ChannelSpec, bool) {

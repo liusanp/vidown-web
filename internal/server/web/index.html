@@ -80,7 +80,7 @@
 <main class="wrap">
   <section class="hero">
     <h1>视频解析下载</h1>
-    <p>粘贴视频号 / B站 / 抖音 / 小红书 / X 分享链接，解析后可选清晰度，直链下载或服务器代理下载。</p>
+    <p>粘贴视频号 / B站 / 抖音 / 小红书 / X / YouTube 分享链接，解析后可选清晰度，直链下载或服务器代理下载。</p>
   </section>
 
   <section class="card">
@@ -116,7 +116,7 @@
   var $ = function (s) { return document.querySelector(s); };
   var current = null;
   var pollTimer = null;
-  var platformNames = { wechat: '视频号', bilibili: 'B站', douyin: '抖音', xiaohongshu: '小红书', x: 'X' };
+  var platformNames = { wechat: '视频号', bilibili: 'B站', douyin: '抖音', xiaohongshu: '小红书', x: 'X', youtube: 'YouTube' };
 
   function fmtSize(n) {
     if (!n) return '';
