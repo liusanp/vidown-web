@@ -15,7 +15,7 @@ import (
 	"strings"
 )
 
-// Ytdlp 用 yt-dlp 处理 B站 / 抖音等 yt-dlp 支持的平台。
+// Ytdlp 用 yt-dlp 处理抖音等 yt-dlp 支持的平台（B站走独立的 Bilibili Provider）。
 type Ytdlp struct {
 	name string
 	deps *Deps
@@ -36,26 +36,27 @@ func (y *Ytdlp) Match(raw string) bool {
 	}
 	host := strings.ToLower(u.Hostname())
 	switch y.name {
-	case "bilibili":
-		return host == "b23.tv" || hostHas(host, "bilibili.com")
 	case "douyin":
 		return hostHas(host, "douyin.com") || hostHas(host, "iesdouyin.com")
 	}
 	return false
 }
 
-func (y *Ytdlp) cookieArgs() []string {
-	c := strings.TrimSpace(y.deps.Cookie(y.name))
+func cookieArgs(deps *Deps, channel string) []string {
+	if deps == nil || deps.Cookie == nil {
+		return nil
+	}
+	c := strings.TrimSpace(deps.Cookie(channel))
 	if c == "" {
 		return nil
 	}
 	return []string{"--add-headers", "Cookie: " + c}
 }
 
-func (y *Ytdlp) run(ctx context.Context, args ...string) ([]byte, error) {
+func ytdlpRun(ctx context.Context, deps *Deps, args ...string) ([]byte, error) {
 	path := "yt-dlp"
-	if y.deps.YtdlpPath != nil {
-		if p := strings.TrimSpace(y.deps.YtdlpPath()); p != "" {
+	if deps != nil && deps.YtdlpPath != nil {
+		if p := strings.TrimSpace(deps.YtdlpPath()); p != "" {
 			path = p
 		}
 	}
@@ -82,9 +83,9 @@ func (y *Ytdlp) run(ctx context.Context, args ...string) ([]byte, error) {
 
 func (y *Ytdlp) Parse(ctx context.Context, raw string) (*Result, error) {
 	args := []string{"-J", "--no-playlist", "--no-warnings"}
-	args = append(args, y.cookieArgs()...)
+	args = append(args, cookieArgs(y.deps, y.name)...)
 	args = append(args, "--", raw)
-	out, err := y.run(ctx, args...)
+	out, err := ytdlpRun(ctx, y.deps, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -105,6 +106,7 @@ func (y *Ytdlp) Parse(ctx context.Context, raw string) (*Result, error) {
 			VCodec         string `json:"vcodec"`
 			ACodec         string `json:"acodec"`
 			FormatNote     string `json:"format_note"`
+			URL            string `json:"url"`
 		} `json:"formats"`
 	}
 	if err := json.Unmarshal(out, &info); err != nil {
@@ -124,28 +126,53 @@ func (y *Ytdlp) Parse(ctx context.Context, raw string) (*Result, error) {
 	if res.Title == "" {
 		res.Title = y.name + " 视频"
 	}
-	// 视频流按分辨率去重，高清在前。
-	heights := map[int]bool{}
+
+	// 按分辨率归并：优先「音视频合一」的流（可直接做直链），其次 avc1，最后其他编码。
+	type cand struct {
+		url      string
+		hasAudio bool
+		score    int
+	}
+	byHeight := map[int]cand{}
 	for _, f := range info.Formats {
-		if f.Height > 0 && f.VCodec != "none" && f.VCodec != "" {
-			heights[f.Height] = true
+		if f.Height <= 0 || f.VCodec == "none" || f.VCodec == "" {
+			continue
+		}
+		hasAudio := f.ACodec != "none" && f.ACodec != ""
+		sc := 0
+		if hasAudio {
+			sc += 100
+		}
+		if strings.HasPrefix(f.VCodec, "avc1") || strings.HasPrefix(f.VCodec, "h264") {
+			sc += 10
+		}
+		if f.URL != "" {
+			sc += 1
+		}
+		if cur, ok := byHeight[f.Height]; !ok || sc > cur.score {
+			byHeight[f.Height] = cand{url: f.URL, hasAudio: hasAudio, score: sc}
 		}
 	}
-	list := make([]int, 0, len(heights))
-	for h := range heights {
-		list = append(list, h)
+	heights := make([]int, 0, len(byHeight))
+	for h := range byHeight {
+		heights = append(heights, h)
 	}
-	sort.Sort(sort.Reverse(sort.IntSlice(list)))
-	if len(list) > 12 {
-		list = list[:12]
+	sort.Sort(sort.Reverse(sort.IntSlice(heights)))
+	if len(heights) > 12 {
+		heights = heights[:12]
 	}
-	for _, h := range list {
-		res.Formats = append(res.Formats, Format{
+	for _, h := range heights {
+		c := byHeight[h]
+		f := Format{
 			ID:     "h" + strconv.Itoa(h),
 			Label:  fmt.Sprintf("%dP", h),
 			Ext:    "mp4",
 			Height: h,
-		})
+		}
+		if c.hasAudio && c.url != "" {
+			f.DirectURL = c.url
+		}
+		res.Formats = append(res.Formats, f)
 	}
 	if len(res.Formats) == 0 {
 		res.Formats = append(res.Formats, Format{ID: "best", Label: "最佳质量", Ext: "mp4"})
@@ -162,14 +189,15 @@ func heightFromFormatID(id string) int {
 	return 0
 }
 
-func (y *Ytdlp) Download(ctx context.Context, res *Result, f Format, outBase string) (string, error) {
+// ytdlpDownload 按档位选择格式，下载并合并为 mp4，返回落盘路径。
+func ytdlpDownload(ctx context.Context, deps *Deps, channel, srcURL, formatID, outBase string) (string, error) {
 	args := []string{"--no-playlist", "--no-warnings", "--no-progress", "--merge-output-format", "mp4", "-o", outBase + ".%(ext)s"}
-	if h := heightFromFormatID(f.ID); h > 0 {
+	if h := heightFromFormatID(formatID); h > 0 {
 		args = append(args, "-f", fmt.Sprintf("bestvideo[vcodec^=avc1][height<=%d]+bestaudio/bestvideo[height<=%d]+bestaudio/best[height<=%d]/best", h, h, h))
 	}
-	args = append(args, y.cookieArgs()...)
-	args = append(args, "--", res.SourceURL)
-	if _, err := y.run(ctx, args...); err != nil {
+	args = append(args, cookieArgs(deps, channel)...)
+	args = append(args, "--", srcURL)
+	if _, err := ytdlpRun(ctx, deps, args...); err != nil {
 		return "", err
 	}
 	matches, _ := filepath.Glob(outBase + ".*")
@@ -182,4 +210,8 @@ func (y *Ytdlp) Download(ctx context.Context, res *Result, f Format, outBase str
 		}
 	}
 	return "", errors.New("yt-dlp 完成但没有找到输出文件")
+}
+
+func (y *Ytdlp) Download(ctx context.Context, res *Result, f Format, outBase string) (string, error) {
+	return ytdlpDownload(ctx, y.deps, y.name, res.SourceURL, f.ID, outBase)
 }

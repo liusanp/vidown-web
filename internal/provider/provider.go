@@ -16,8 +16,8 @@ type Format struct {
 	Height   int    `json:"height,omitempty"`
 	Filesize int64  `json:"filesize,omitempty"`
 	Note     string `json:"note,omitempty"`
-	// URL 只在服务端使用，不下发到前端。
-	URL string `json:"-"`
+	// DirectURL 是平台 CDN 直链（带时效签名），下发给前端供用户直链下载。
+	DirectURL string `json:"direct_url,omitempty"`
 }
 
 type Result struct {
@@ -48,7 +48,7 @@ type Registry struct{ providers []Provider }
 func NewRegistry(d *Deps) *Registry {
 	return &Registry{providers: []Provider{
 		NewWechat(d),
-		NewYtdlp(d, "bilibili"),
+		NewBilibili(d),
 		NewYtdlp(d, "douyin"),
 	}}
 }

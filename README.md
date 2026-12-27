@@ -5,7 +5,7 @@
 | 平台 | 解析方式 | 备注 |
 |---|---|---|
 | 视频号 | 视频号 Cookie（腾讯元宝登录态）→ 元宝解析接口 → 视频号预览接口 | 匿名接口只给封面，必须配置 cookie |
-| B站 | yt-dlp | 1080P 需要 B站 cookie |
+| B站 | B站 web 接口（view + playurl）拿元数据/清晰度/直链，代理下载走 yt-dlp | 登录后清晰度更高；直链为 html5 渐进 mp4（匿名一般只有 720P/360P） |
 | 抖音 | yt-dlp | 反爬较强，经常需要更新 yt-dlp 与 cookie |
 
 ## 页面
@@ -61,7 +61,7 @@ go test ./...
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| POST | `/api/parse` | 请求 `{"url":"<分享链接或整段文案>"}`，返回解析结果（含 `id` 与 `formats`） |
+| POST | `/api/parse` | 请求 `{"url":"<分享链接或整段文案>"}`，返回解析结果（含 `id` 与 `formats`）；每个 format 可能带 `direct_url`（平台 CDN 直链，约 2 小时有效，可直链下载或复制给下载器），没有 `direct_url` 的清晰度只能代理下载 |
 | POST | `/api/download` | 请求 `{"id":"<解析 id>","format":"<清晰度 id>"}`，返回 `{"job_id":"..."}` |
 | GET | `/api/jobs/{id}` | 任务状态：`queued / running / done / failed`，done 时带 `download_url` |
 | GET | `/api/jobs/{id}/file` | 下载 MP4（`Content-Disposition: attachment`） |

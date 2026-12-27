@@ -249,13 +249,13 @@ func (w *Wechat) fetch(ctx context.Context, token, eid string) (*Result, error) 
 		res.Title = "视频号视频"
 	}
 	if f.H264.VideoURL != "" {
-		res.Formats = append(res.Formats, Format{ID: "h264", Label: "H.264 · 通用兼容", Ext: "mp4", Note: "默认", URL: f.H264.VideoURL})
+		res.Formats = append(res.Formats, Format{ID: "h264", Label: "H.264 · 通用兼容", Ext: "mp4", Note: "默认", DirectURL: f.H264.VideoURL})
 	}
 	if f.H265.VideoURL != "" {
-		res.Formats = append(res.Formats, Format{ID: "h265", Label: "H.265 · 体积更小", Ext: "mp4", Note: "高压缩", URL: f.H265.VideoURL})
+		res.Formats = append(res.Formats, Format{ID: "h265", Label: "H.265 · 体积更小", Ext: "mp4", Note: "高压缩", DirectURL: f.H265.VideoURL})
 	}
 	if len(res.Formats) == 0 && f.VideoURL != "" {
-		res.Formats = append(res.Formats, Format{ID: "default", Label: "默认清晰度", Ext: "mp4", URL: f.VideoURL})
+		res.Formats = append(res.Formats, Format{ID: "default", Label: "默认清晰度", Ext: "mp4", DirectURL: f.VideoURL})
 	}
 	if len(res.Formats) == 0 {
 		if len(f.PicInfo) > 0 {
@@ -267,11 +267,11 @@ func (w *Wechat) fetch(ctx context.Context, token, eid string) (*Result, error) 
 }
 
 func (w *Wechat) Download(ctx context.Context, res *Result, f Format, outBase string) (string, error) {
-	videoURL := f.URL
+	videoURL := f.DirectURL
 	if videoURL == "" {
 		for _, x := range res.Formats {
 			if x.ID == f.ID {
-				videoURL = x.URL
+				videoURL = x.DirectURL
 				break
 			}
 		}
