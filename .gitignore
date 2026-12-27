@@ -1,0 +1,18 @@
+# env / secrets
+.env
+*.cookie
+
+# build output
+/bin/
+/dist/
+*.out
+*.exe
+
+# editor / OS
+.idea/
+.vscode/
+.DS_Store
+
+# logs / tmp
+*.log
+/tmp/
