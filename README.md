@@ -8,6 +8,7 @@
 | B站 | B站 web 接口（view + playurl）拿元数据/清晰度/直链，代理下载走 yt-dlp | 登录后清晰度更高；直链为 html5 渐进 mp4（匿名一般只有 720P/360P） |
 | 抖音 | 分享页 `iesdouyin.com/share/video/<id>` 的 `_ROUTER_DATA`（无需登录） | 直链为 `aweme.snssdk.com/aweme/v1/play`（302 到 CDN，1080P/720P/540P），代理下载同用该直链 |
 | 小红书 | 笔记页 HTML 的 `__INITIAL_STATE__`（无需登录，带 xsec_token 的分享链接） | 直链为 `sns-video-*.xhscdn.com` mp4（自动转 https）；xhs 图文笔记会提示无视频 |
+| X (Twitter) | fxtwitter 公开 API `/status/<id>`（无需登录） | 直链为 `video.twimg.com` 的 mp4 多档（按分辨率 720P/480P/320P），代理下载同用该直链 |
 
 ## 页面
 
@@ -100,6 +101,7 @@ internal/provider/           解析器接口 + 注册表
   bilibili.go                B站（view + playurl，直链 + yt-dlp 代理下载）
   douyin.go                  抖音（分享页 _ROUTER_DATA → play 直链）
   xiaohongshu.go             小红书（__INITIAL_STATE__ → 视频直链）
+  x.go                       X/Twitter（fxtwitter API → video.twimg.com 直链）
   ytdlp.go                   yt-dlp 通用封装（解析 + 下载）
 internal/server/             HTTP 路由、任务队列、管理后台接口、内嵌网页
   web/index.html             首页（内嵌）

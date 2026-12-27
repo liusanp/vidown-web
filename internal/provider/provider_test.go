@@ -26,6 +26,8 @@ func TestMatch(t *testing.T) {
 		{"https://v.douyin.com/iRNBho6u/", "douyin"},
 		{"https://www.xiaohongshu.com/discovery/item/6b0f7f6c00000000260049fc", "xiaohongshu"},
 		{"http://xhslink.com/a/abc", "xiaohongshu"},
+		{"https://x.com/sixugc/status/2137029661460935152?s=20", "x"},
+		{"https://twitter.com/foo/status/1234567890", "x"},
 	} {
 		p, ok := r.Find(tc.url)
 		if !ok || p.Name() != tc.name {

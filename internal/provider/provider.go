@@ -51,6 +51,7 @@ func NewRegistry(d *Deps) *Registry {
 		NewBilibili(d),
 		NewDouyin(d),
 		NewXiaohongshu(d),
+		NewX(d),
 	}}
 }
 
