@@ -171,7 +171,7 @@ func (s *Server) handleParse(w http.ResponseWriter, r *http.Request) {
 	}
 	p, ok := s.reg.Find(raw)
 	if !ok {
-		writeErr(w, http.StatusBadRequest, "暂不支持的链接（支持：视频号 / B站 / 抖音 / 小红书 / X / YouTube）")
+		writeErr(w, http.StatusBadRequest, "暂不支持的链接（支持：视频号 / B站 / 抖音 / 小红书 / X / YouTube / TikTok）")
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)

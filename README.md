@@ -9,7 +9,7 @@
 | 抖音 | 分享页 `iesdouyin.com/share/video/<id>` 的 `_ROUTER_DATA`（无需登录） | 直链为 `aweme.snssdk.com/aweme/v1/play`（302 到 CDN，1080P/720P/540P），代理下载同用该直链 |
 | 小红书 | 笔记页 HTML 的 `__INITIAL_STATE__`（无需登录，带 xsec_token 的分享链接） | 直链为 `sns-video-*.xhscdn.com` mp4（自动转 https）；xhs 图文笔记会提示无视频 |
 | X (Twitter) | fxtwitter 公开 API `/status/<id>`（无需登录） | 直链为 `video.twimg.com` 的 mp4 多档（按分辨率 720P/480P/320P），代理下载同用该直链 |
-| YouTube | yt-dlp（watch / shorts / youtu.be） | 现代 YouTube 只有 DASH 音视频分离流，解析列表**不含直链**（仅代理下载，服务器合并为 mp4）；登录 cookie 可选 |
+| TikTok | yt-dlp（www.tiktok.com/@user/video/<id>、vm/vt 短链） | 解析出各档 mp4（h264/h265，含音轨）；TikTok CDN 需要挑战 cookie，直链浏览器打不开（403），故**不提供 direct_url**，仅代理下载（优先 h264 同高度，1080P 为 h265） |
 
 ## 页面
 

@@ -38,6 +38,8 @@ func (y *Ytdlp) Match(raw string) bool {
 	switch y.name {
 	case "youtube":
 		return host == "youtu.be" || hostHas(host, "youtube.com") || hostHas(host, "youtube-nocookie.com")
+	case "tiktok":
+		return hostHas(host, "tiktok.com")
 	}
 	return false
 }
@@ -172,12 +174,19 @@ func (y *Ytdlp) Parse(ctx context.Context, raw string) (*Result, error) {
 			ID:     "h" + strconv.Itoa(h),
 			Label:  fmt.Sprintf("%dP", base),
 			Ext:    "mp4",
+			Width:  c.width,
 			Height: h,
 		}
 		if c.hasAudio && c.url != "" {
 			f.DirectURL = c.url
 		}
 		res.Formats = append(res.Formats, f)
+	}
+	if y.name == "tiktok" {
+		// TikTok CDN 需要页面的挑战 cookie，浏览器直链打不开，只保留服务器代理下载。
+		for i := range res.Formats {
+			res.Formats[i].DirectURL = ""
+		}
 	}
 	if len(res.Formats) == 0 {
 		res.Formats = append(res.Formats, Format{ID: "best", Label: "最佳质量", Ext: "mp4"})
@@ -198,7 +207,14 @@ func heightFromFormatID(id string) int {
 func ytdlpDownload(ctx context.Context, deps *Deps, channel, srcURL, formatID, outBase string) (string, error) {
 	args := []string{"--no-playlist", "--no-warnings", "--no-progress", "--merge-output-format", "mp4", "-o", outBase + ".%(ext)s"}
 	if h := heightFromFormatID(formatID); h > 0 {
-		args = append(args, "-f", fmt.Sprintf("bestvideo[vcodec^=avc1][height<=%d]+bestaudio[ext=m4a]/bestvideo[vcodec^=avc1][height<=%d]+bestaudio/bestvideo[height<=%d]+bestaudio/best[height<=%d]/best", h, h, h, h))
+		var sel string
+		if channel == "tiktok" {
+			// TikTok 是音视频合一的格式：同高度优先 h264，其次最佳（1080P 只有 h265）。
+			sel = fmt.Sprintf("best[vcodec^=h264][height=%d]/best[height<=%d]/best", h, h)
+		} else {
+			sel = fmt.Sprintf("bestvideo[vcodec^=avc1][height<=%d]+bestaudio[ext=m4a]/bestvideo[vcodec^=avc1][height<=%d]+bestaudio/bestvideo[height<=%d]+bestaudio/best[height<=%d]/best", h, h, h, h)
+		}
+		args = append(args, "-f", sel)
 	}
 	args = append(args, cookieArgs(deps, channel)...)
 	args = append(args, "--", srcURL)

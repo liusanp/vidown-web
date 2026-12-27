@@ -39,6 +39,10 @@ var Channels = []ChannelSpec{
 			return strings.Contains(c.Domain, "youtube.com") || strings.Contains(c.Domain, "google.com")
 		},
 	},
+	{
+		ID: "tiktok", Name: "TikTok", Site: "tiktok.com",
+		CookieMatch: func(c Cookie) bool { return strings.Contains(c.Domain, "tiktok.com") },
+	},
 }
 
 func ChannelByID(id string) (ChannelSpec, bool) {

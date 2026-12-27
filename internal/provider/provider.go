@@ -53,6 +53,7 @@ func NewRegistry(d *Deps) *Registry {
 		NewXiaohongshu(d),
 		NewX(d),
 		NewYtdlp(d, "youtube"),
+		NewYtdlp(d, "tiktok"),
 	}}
 }
 
