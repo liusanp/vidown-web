@@ -33,6 +33,8 @@ func TestMatch(t *testing.T) {
 		{"https://youtu.be/dbZIjqn0q38", "youtube"},
 		{"https://www.tiktok.com/@ishowspeed/video/7720669020256554254?is_from_webapp=1&sender_device=pc", "tiktok"},
 		{"https://vm.tiktok.com/ZMabcdef/", "tiktok"},
+		{"https://weibo.com/1974754790/RxTMPAAYy", "weibo"},
+		{"https://m.weibo.cn/status/5380792718721946", "weibo"},
 	} {
 		p, ok := r.Find(tc.url)
 		if !ok || p.Name() != tc.name {

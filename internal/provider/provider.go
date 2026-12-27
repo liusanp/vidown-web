@@ -54,6 +54,7 @@ func NewRegistry(d *Deps) *Registry {
 		NewX(d),
 		NewYtdlp(d, "youtube"),
 		NewYtdlp(d, "tiktok"),
+		NewYtdlp(d, "weibo"),
 	}}
 }
 

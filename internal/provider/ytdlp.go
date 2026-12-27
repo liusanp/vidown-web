@@ -40,6 +40,8 @@ func (y *Ytdlp) Match(raw string) bool {
 		return host == "youtu.be" || hostHas(host, "youtube.com") || hostHas(host, "youtube-nocookie.com")
 	case "tiktok":
 		return hostHas(host, "tiktok.com")
+	case "weibo":
+		return hostHas(host, "weibo.com") || hostHas(host, "weibo.cn")
 	}
 	return false
 }
@@ -182,8 +184,9 @@ func (y *Ytdlp) Parse(ctx context.Context, raw string) (*Result, error) {
 		}
 		res.Formats = append(res.Formats, f)
 	}
-	if y.name == "tiktok" {
-		// TikTok CDN 需要页面的挑战 cookie，浏览器直链打不开，只保留服务器代理下载。
+	if y.name == "tiktok" || y.name == "weibo" {
+		// TikTok CDN 需要页面的挑战 cookie；微博 CDN 要求 Referer 为 weibo.com。
+		// 浏览器直链都打不开，只保留服务器代理下载。
 		for i := range res.Formats {
 			res.Formats[i].DirectURL = ""
 		}
