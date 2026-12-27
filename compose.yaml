@@ -1,0 +1,24 @@
+# vidown-web 单服务编排。
+#   docker compose up -d --build
+name: vidown-web
+
+services:
+  vidown-web:
+    build: .
+    image: vidown-web:latest
+    container_name: vidown-web
+    restart: unless-stopped
+    ports:
+      - "${VIDOWN_PORT:-8090}:8080"
+    environment:
+      TZ: Asia/Shanghai
+      VIDOWN_ADDR: :8080
+      VIDOWN_DATA_DIR: /app/data
+      # 留空则首次启动自动生成密码，写入 /app/data/admin_password.txt 并打印在日志里
+      VIDOWN_ADMIN_PASSWORD: ${VIDOWN_ADMIN_PASSWORD:-}
+    volumes:
+      - vidown-data:/app/data
+    # 容器需要能访问外网 + 局域网里的共享 CDP（如 http://127.0.0.1:9222）
+
+volumes:
+  vidown-data:

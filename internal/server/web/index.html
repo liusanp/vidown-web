@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vidown · 视频解析下载</title>
+<style>
+  :root { --brand: #0f9d6b; --bg: #f4f6f8; --card: #fff; --text: #1c2530; --muted: #74808f; --line: #e3e8ee; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  header { background: #fff; border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; height: 54px; }
+  .brand { font-weight: 700; font-size: 19px; color: var(--brand); text-decoration: none; letter-spacing: .3px; }
+  .link { color: var(--muted); text-decoration: none; font-size: 14px; }
+  .link:hover { color: var(--brand); }
+  main { padding: 22px 16px 60px; }
+  .hero h1 { font-size: 24px; margin: 6px 0 4px; }
+  .hero p { margin: 0 0 16px; color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  textarea { width: 100%; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: inherit; color: inherit; background: #fbfcfd; }
+  textarea:focus, input:focus { outline: 2px solid rgba(15,157,107,.25); border-color: var(--brand); }
+  .actions { margin-top: 10px; display: flex; gap: 10px; justify-content: flex-end; }
+  .btn { border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 8px; padding: 8px 18px; font: inherit; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn[disabled] { opacity: .55; cursor: default; }
+  .msg { margin-top: 10px; font-size: 14px; color: var(--muted); }
+  .msg.err { color: #c0392b; }
+  .msg.ok { color: var(--brand); }
+  .meta { display: flex; gap: 14px; align-items: flex-start; }
+  .cover-wrap { flex: 0 0 auto; width: 120px; }
+  .cover-wrap img { width: 100%; border-radius: 8px; display: block; background: #eef1f4; }
+  .meta-info { min-width: 0; }
+  .badge { display: inline-block; font-size: 12px; color: var(--brand); background: rgba(15,157,107,.1); border-radius: 999px; padding: 1px 10px; margin-bottom: 6px; }
+  .meta-info h2 { margin: 0 0 4px; font-size: 17px; line-height: 1.45; word-break: break-word; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .formats { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .formats .label { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .format-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .format { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; cursor: pointer; }
+  .format:hover { border-color: var(--brand); }
+  .format input { accent-color: var(--brand); }
+  .bar { height: 4px; background: #e8edf2; border-radius: 99px; overflow: hidden; margin-top: 10px; display: none; }
+  .bar.on { display: block; }
+  .bar > div { height: 100%; width: 35%; background: var(--brand); border-radius: 99px; animation: slide 1.1s ease-in-out infinite; }
+  @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+  @media (max-width: 520px) { .cover-wrap { width: 92px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap header-inner">
+    <a class="brand" href="/">vidown</a>
+    <a class="link" href="/admin">管理后台</a>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <h1>视频解析下载</h1>
+    <p>粘贴视频号 / B站 / 抖音分享链接，解析后选择清晰度下载。</p>
+  </section>
+
+  <section class="card">
+    <textarea id="input" rows="3" placeholder="粘贴分享链接或整段分享文案…" autofocus></textarea>
+    <div class="actions"><button id="parseBtn" class="btn primary">解析</button></div>
+    <div id="parseErr" class="msg err" hidden></div>
+  </section>
+
+  <section id="result" class="card" hidden>
+    <div class="meta">
+      <div class="cover-wrap" id="coverWrap"><img id="cover" alt="封面" referrerpolicy="no-referrer"></div>
+      <div class="meta-info">
+        <span id="platform" class="badge"></span>
+        <h2 id="title"></h2>
+        <div class="sub" id="sub"></div>
+      </div>
+    </div>
+    <div class="formats">
+      <div class="label">选择清晰度</div>
+      <div id="formatList" class="format-list"></div>
+      <button id="downloadBtn" class="btn primary">下载</button>
+    </div>
+  </section>
+
+  <section id="job" class="card" hidden>
+    <div id="jobStatus" class="msg"></div>
+    <div id="jobBar" class="bar"><div></div></div>
+    <p><a id="saveLink" class="btn primary" hidden>保存视频</a></p>
+  </section>
+</main>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var current = null;
+  var pollTimer = null;
+  var platformNames = { wechat: '视频号', bilibili: 'B站', douyin: '抖音' };
+
+  function fmtSize(n) {
+    if (!n) return '';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    return Math.max(1, Math.round(n / 1024)) + ' KB';
+  }
+  function fmtDur(s) {
+    if (!s) return '';
+    s = Math.round(s);
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ':' + (r < 10 ? '0' + r : '' + r);
+  }
+  function api(path, opts) {
+    return fetch(path, opts || {}).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        return data;
+      });
+    });
+  }
+  function parseErr(msg) {
+    var el = $('#parseErr');
+    el.textContent = msg;
+    el.hidden = false;
+  }
+
+  function render(j) {
+    $('#result').hidden = false;
+    $('#title').textContent = j.title || '未命名';
+    $('#platform').textContent = platformNames[j.platform] || j.platform || '';
+    var parts = [];
+    if (j.author) parts.push(j.author);
+    if (j.duration) parts.push(fmtDur(j.duration));
+    $('#sub').textContent = parts.join(' · ');
+    if (j.cover) {
+      $('#cover').src = j.cover;
+      $('#coverWrap').hidden = false;
+    } else {
+      $('#coverWrap').hidden = true;
+    }
+    var list = $('#formatList');
+    list.innerHTML = '';
+    (j.formats || []).forEach(function (f, i) {
+      var label = document.createElement('label');
+      label.className = 'format';
+      var radio = document.createElement('input');
+      radio.type = 'radio'; radio.name = 'format'; radio.value = f.id;
+      if (i === 0) radio.checked = true;
+      var span = document.createElement('span');
+      var text = f.label || f.id;
+      if (f.note && text.indexOf(f.note) < 0) text += ' · ' + f.note;
+      if (f.filesize) text += ' · ' + fmtSize(f.filesize);
+      span.textContent = text;
+      label.appendChild(radio); label.appendChild(span);
+      list.appendChild(label);
+    });
+  }
+
+  $('#parseBtn').addEventListener('click', function () {
+    var text = $('#input').value.trim();
+    $('#parseErr').hidden = true;
+    $('#result').hidden = true;
+    $('#job').hidden = true;
+    clearInterval(pollTimer);
+    if (!text) { parseErr('请先粘贴链接'); return; }
+    var btn = $('#parseBtn');
+    btn.disabled = true; btn.textContent = '解析中…';
+    api('/api/parse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: text })
+    }).then(function (j) {
+      current = j;
+      render(j);
+    }).catch(function (e) {
+      parseErr(e.message);
+    }).then(function () {
+      btn.disabled = false; btn.textContent = '解析';
+    });
+  });
+
+  function jobFail(msg) {
+    var el = $('#jobStatus');
+    el.textContent = '失败：' + msg;
+    el.className = 'msg err';
+    $('#jobBar').className = 'bar';
+  }
+
+  function poll(id) {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(function () {
+      api('/api/jobs/' + id).then(function (j) {
+        if (j.status === 'done') {
+          clearInterval(pollTimer);
+          var el = $('#jobStatus');
+          el.textContent = '处理完成：' + (j.filename || '视频') + (j.size ? '（' + fmtSize(j.size) + '）' : '');
+          el.className = 'msg ok';
+          $('#jobBar').className = 'bar';
+          var a = $('#saveLink');
+          a.href = j.download_url;
+          a.hidden = false;
+          $('#downloadBtn').disabled = false;
+          a.click();
+        } else if (j.status === 'failed') {
+          clearInterval(pollTimer);
+          jobFail(j.error || '下载失败');
+          $('#downloadBtn').disabled = false;
+        } else {
+          var el2 = $('#jobStatus');
+          el2.textContent = j.status === 'running' ? '正在下载…' : '排队中…';
+          el2.className = 'msg';
+        }
+      }).catch(function (e) {
+        clearInterval(pollTimer);
+        jobFail(e.message);
+        $('#downloadBtn').disabled = false;
+      });
+    }, 1000);
+  }
+
+  $('#downloadBtn').addEventListener('click', function () {
+    if (!current) return;
+    var sel = document.querySelector('input[name=format]:checked');
+    if (!sel) return;
+    $('#job').hidden = false;
+    $('#saveLink').hidden = true;
+    $('#jobBar').className = 'bar on';
+    var st = $('#jobStatus');
+    st.textContent = '已提交，正在处理…'; st.className = 'msg';
+    var btn = $('#downloadBtn');
+    btn.disabled = true;
+    api('/api/download', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: current.id, format: sel.value })
+    }).then(function (j) {
+      poll(j.job_id);
+    }).catch(function (e) {
+      $('#jobBar').className = 'bar';
+      jobFail(e.message);
+      btn.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 # env / secrets
 .env
 *.cookie
+data/
 
 # build output
 /bin/
